@@ -1,0 +1,57 @@
+Power BI Retail – DAX Measures Library
+1. Sales Measures
+Total Sales
+SUM(Sales[TotalAmount])
+Total Quantity
+SUM(Sales[Quantity])
+Average Selling Price
+DIVIDE([Total Sales], [Total Quantity])
+Sales LY
+CALCULATE([Total Sales], DATEADD('Calendar'[Date], -1, YEAR))
+Sales Growth %
+DIVIDE([Total Sales] - [Sales LY], [Sales LY])
+2. Customer Measures
+Distinct Customers
+DISTINCTCOUNT(Sales[CustomerID])
+New Customers
+CALCULATE([Distinct Customers], FILTER('Calendar', 'Calendar'[IsNewCustomer] = TRUE()))
+Customer Repeat Rate
+DIVIDE([Distinct Customers], CALCULATE([Distinct Customers], ALL('Calendar')))
+3. Product & Category Measures
+Category Sales
+SUMX(FILTER(Products, Products[Category] = SELECTEDVALUE(Products[Category])), [Total Sales])
+Top Product by Sales
+TOPN(1, SUMMARIZE(Products, Products[ProductName], "Sales", [Total Sales]), [Sales], DESC)
+4. Inventory Measures
+Current Stock
+SUM(Inventory[StockQty])
+Stock Value
+SUMX(Inventory, Inventory[StockQty] * RELATED(Products[UnitPrice]))
+Days of Cover
+DIVIDE([Current Stock], AVERAGE(Sales[Quantity]))
+5. Target / KPI Measures
+Monthly Target
+SUM(Targets[TargetAmount])
+Target Achievement %
+DIVIDE([Total Sales], [Monthly Target])
+Variance to Target
+[Total Sales] - [Monthly Target]
+6. Promotion Measures
+Total Discount Amount
+SUM(Promotions[DiscountAmount])
+Effective Discount %
+DIVIDE([Total Discount Amount], [Total Sales])
+7. Returns Measures
+Total Returns
+SUM(Returns[RefundAmount])
+Return Rate %
+DIVIDE([Total Returns], [Total Sales])
+8. Time Intelligence
+MTD Sales
+TOTALMTD([Total Sales], 'Calendar'[Date])
+QTD Sales
+TOTALQTD([Total Sales], 'Calendar'[Date])
+YTD Sales
+TOTALYTD([Total Sales], 'Calendar'[Date])
+Rolling 90-Day Sales
+CALCULATE([Total Sales], DATESINPERIOD('Calendar'[Date], MAX('Calendar'[Date]), -90, DAY))
